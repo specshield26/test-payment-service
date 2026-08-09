@@ -121,11 +121,6 @@ components:
       type: object
       required: [paymentId, amount, currency, status]
       properties:
-        paymentId:
-          type: string
-        amount:
-          type: number
-          format: double
         currency:
           type: string
         status:
