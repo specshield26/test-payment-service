@@ -107,7 +107,7 @@ components:
       properties:
         amount:
           type: number
-          format: double
+          format: string
           description: Amount in major units, e.g. 49.99
         currency:
           type: string
