@@ -38,7 +38,7 @@ jobs:
           service:   payment-service
           version:   ${{ github.sha }}     # same version we just published
           env:       production
-          org:       ${{ vars.SPECSHIELD_ORG }}
+          org:       ${{ secrets.SPECSHIELD_ORG }}
           api-token: ${{ secrets.SPECSHIELD_API_KEY }}
         # Exits non-zero if any consumer is INCOMPATIBLE, which fails this job.
 
