@@ -38,7 +38,7 @@ jobs:
           service:   payment-service
           version:   ${{ github.sha }}     # same version we just published
           env:       production
-          org:       ${{ secrets.SPECSHIELD_ORG }}
+          org:       ${{ vars.SPECSHIELD_ORG }}
           api-token: ${{ secrets.SPECSHIELD_API_KEY }}
         # Exits non-zero if any consumer is INCOMPATIBLE, which fails this job.
 
@@ -48,4 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: ./deploy.sh
+
+      # PLACEHOLDER — swap for your real deploy (docker push, terraform apply,
+      # an aws/gcp action…). An echo so the workflow runs green end-to-end.
+      - run: echo "Gate passed — deploying ${GITHUB_SHA}"
