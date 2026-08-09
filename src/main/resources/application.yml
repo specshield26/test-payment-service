@@ -1,0 +1,10 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: payment-service
+
+logging:
+  level:
+    io.specshield.demo: INFO

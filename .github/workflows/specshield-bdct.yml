@@ -1,0 +1,51 @@
+# .github/workflows/specshield.yml
+#
+# Lives in the PROVIDER repo (payment-service).
+# Runs on every push to main: publish the spec, ask the gate, then deploy.
+
+name: SpecShield deploy gate
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+
+  # ── Job 1 ── tell SpecShield what this API now looks like ──────────────
+  publish-provider:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # needed: the action reads openapi.yaml from disk
+
+      - uses: specshield26/bdct-action@v1
+        with:
+          command:   publish-provider
+          provider:  payment-service
+          version:   ${{ github.sha }}     # the commit becomes the version
+          spec:      openapi.yaml          # path inside this repo
+          env:       production
+          org:       ${{ vars.SPECSHIELD_ORG }}
+          api-token: ${{ secrets.SPECSHIELD_API_KEY }}
+
+  # ── Job 2 ── would this break any consumer? ────────────────────────────
+  gate:
+    needs: publish-provider                # waits for job 1 to succeed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: specshield26/bdct-action@v1
+        with:
+          command:   can-i-deploy
+          service:   payment-service
+          version:   ${{ github.sha }}     # same version we just published
+          env:       production
+          org:       ${{ vars.SPECSHIELD_ORG }}
+          api-token: ${{ secrets.SPECSHIELD_API_KEY }}
+        # Exits non-zero if any consumer is INCOMPATIBLE, which fails this job.
+
+  # ── Job 3 ── your existing deploy, now gated ───────────────────────────
+  deploy:
+    needs: gate                            # ← nothing ships unless the gate is green
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./deploy.sh

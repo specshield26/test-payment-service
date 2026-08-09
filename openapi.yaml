@@ -1,0 +1,156 @@
+openapi: 3.0.3
+info:
+  title: Payment Service API
+  description: |
+    Card and wallet payments for the Acme storefront.
+
+    This spec is the contract. It is published to SpecShield on every build:
+
+        specshield bdct publish-provider \
+          --provider payment-service --spec openapi.yaml --version $GIT_SHA
+
+    Consumers (checkout-bff, finance-reporting) register what they depend on.
+    SpecShield compares the two and blocks the deploy if we would break them.
+  version: 1.0.0
+  contact:
+    name: Payments Team
+    email: payments@acme.example
+
+servers:
+  - url: https://payments.acme.example
+    description: Production
+  - url: https://staging-payments.acme.example
+    description: Staging
+
+tags:
+  - name: payments
+    description: Create and read payments
+
+paths:
+  /payments:
+    post:
+      tags: [payments]
+      summary: Create a payment
+      operationId: createPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+      responses:
+        '201':
+          description: Payment created and authorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      tags: [payments]
+      summary: List payments
+      operationId: listPayments
+      parameters:
+        - name: customerId
+          in: query
+          required: false
+          description: Filter to a single customer
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Matching payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+
+  /payments/{paymentId}:
+    get:
+      tags: [payments]
+      summary: Fetch a single payment
+      operationId: getPayment
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          description: Payment identifier, e.g. PAY-1001
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The payment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '404':
+          description: No such payment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    CreatePaymentRequest:
+      type: object
+      required: [amount, currency, customerId]
+      properties:
+        amount:
+          type: number
+          format: double
+          description: Amount in major units, e.g. 49.99
+        currency:
+          type: string
+          description: ISO 4217 code
+        customerId:
+          type: string
+        method:
+          type: string
+          description: CARD, WALLET or BANK_TRANSFER
+        idempotencyKey:
+          type: string
+          description: Optional client-supplied de-duplication key
+
+    Payment:
+      type: object
+      required: [paymentId, amount, currency, status]
+      properties:
+        paymentId:
+          type: string
+        amount:
+          type: number
+          format: double
+        currency:
+          type: string
+        status:
+          type: string
+          description: PENDING, AUTHORIZED, CAPTURED, FAILED or REFUNDED
+        customerId:
+          type: string
+        method:
+          type: string
+        receiptUrl:
+          type: string
+          description: Link to the PDF receipt
+        createdAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
