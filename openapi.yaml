@@ -107,7 +107,7 @@ components:
       properties:
         currency:
           type: string
-          description: ISO 4217 code
+          description: ISO1 4217 code
         customerId:
           type: string
         method:
@@ -121,6 +121,11 @@ components:
       type: object
       required: [paymentId, amount, currency, status]
       properties:
+        paymentId:
+          type: string
+        amount:
+          type: number
+          format: double
         currency:
           type: string
         status:
