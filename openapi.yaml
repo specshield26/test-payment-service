@@ -107,7 +107,7 @@ components:
       properties:
         currency:
           type: string
-          description: ISO 4217 code
+          description: ISO1 4217 code
         customerId:
           type: string
         method:
